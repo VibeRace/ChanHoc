@@ -15,7 +15,7 @@ export function docNgay(s) {
 }
 export const cachNgay = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86_400_000);
 
-/** Kiểm tra ô nhập, trả về { mon } hoặc { loi, o }. `cu` là môn đang sửa. */
+/** Kiểm tra ô nhập, trả về { mon } hoặc { loi, o }. `cu` là môn đang sửa; sửa môn mẫu thì thành môn mới của người dùng, tính từ đầu. */
 export function taoMon({ ten, ngay, phan }, now, cu = null) {
   const t = gon(ten, TOI_DA.ten), d = docNgay(ngay), p = /^\d{1,3}$/.test(String(phan).trim()) ? Number(phan) : 0;
   if (!t) return { loi: 'Ghi tên môn hoặc tên bài.', o: 'ten' };
@@ -23,11 +23,15 @@ export function taoMon({ ten, ngay, phan }, now, cu = null) {
   if (cachNgay(now, d) < 0) return { loi: 'Ngày này đã qua rồi. Chuyện cũ mình không nhắc.', o: 'ngay' };
   if (cachNgay(now, d) > 366) return { loi: 'Còn hơn một năm lận. Đi chơi đi.', o: 'ngay' };
   if (p < 1 || p > TOI_DA.phan) return { loi: `Số phần là số từ 1 đến ${TOI_DA.phan}.`, o: 'phan' };
+  if (cu && laMau(cu)) cu = null;
   return { mon: { id: cu?.id ?? +now, ten: t, ngay, phan: p, xong: Math.min(cu?.xong ?? 0, p), nay: cu?.nay ?? { ngay: '', so: 0 } } };
 }
 /** Môn mẫu cho người mới xem thử; tự biến mất khi thêm môn thật đầu tiên. */
 export const MAU = 1;
-export const monMau = (now) => ({ id: MAU, ten: 'Lịch sử (mẫu)', ngay: khoaNgay(cong(now, 3)), phan: 9, xong: 1, nay: { ngay: '', so: 0 } });
+const TEN_MAU = 'Lịch sử (mẫu)';
+/** So cả tên, vì bản đầu cho sửa môn mẫu mà vẫn giữ mã cũ: môn đã đổi tên là môn thật, không được xóa. */
+export const laMau = (m) => m.id === MAU && m.ten === TEN_MAU;
+export const monMau = (now) => ({ id: MAU, ten: TEN_MAU, ngay: khoaNgay(cong(now, 3)), phan: 9, xong: 1, nay: { ngay: '', so: 0 } });
 /** Đọc danh sách đã lưu, bỏ môn hỏng. */
 export function docMon(text) {
   let t; try { t = JSON.parse(text ?? '[]'); } catch { return []; }

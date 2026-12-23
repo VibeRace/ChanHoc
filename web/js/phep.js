@@ -1,4 +1,5 @@
 /** Giấy phép chán học: có hạn theo phút, hết hạn thì thôi chán. Không có DOM. */
+import { nguyHiem } from './an-toan.js';
 import { gon } from './mon.js';
 
 export const HAN = [10, 15, 30];
@@ -31,7 +32,9 @@ const HET = ['Hết hạn, giấy tự hủy. Khi đó học đúng năm phút r
 const bam = (s) => { let n = 7; for (const k of s) n = (n * 31 + k.codePointAt(0)) >>> 0; return n; };
 export const gioChu = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 
+/** Trả { muc: 'dung' } nếu trong ô tự viết có câu nói về tự hại. */
 export function capPhep({ lyDo, han, ten, them, lan = 0 }, now) {
+  if (nguyHiem(ten, them)) return { muc: 'dung' };
   const l = LY_DO.find((x) => x.id === lyDo), p = Number(han);
   if (!l) return { loi: 'Chọn một lý do. Lý do dở cũng được.', o: 'ly-do' };
   if (!HAN.includes(p)) return { loi: 'Chọn muốn chán trong bao lâu.', o: 'han' };

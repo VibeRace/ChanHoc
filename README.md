@@ -33,6 +33,7 @@ npm test
 | `web/js/hinh.js` | Hình vẽ và cảnh nước, dùng chung cho SVG và Canvas |
 | `web/js/hieu-ung.js` | Pháo giấy, rung máy; tôn trọng “Giảm chuyển động” |
 | `web/js/anh.js` | Vẽ ảnh bằng Canvas |
+| `web/js/an-toan.js` | Nhận ra câu nói về tự hại trong ô tự viết để thôi đùa và đưa lời nhắn; ba trang Chán Tết, Chán Việc, Chán Học dùng cùng danh sách từ |
 | `web/js/app.js` | Giao diện |
 | `test/anh-thu.html` | Vẽ thử ảnh, `web/mau.png` và biểu tượng (mở từ thư mục gốc) |
 
@@ -47,6 +48,6 @@ Người dùng có thể là trẻ em, nên:
 
 ## Cần xem lại định kỳ
 
-Số hỗ trợ trong `web/index.html` và `web/js/chu.js`: 111, Ngày Mai, 113 và 115. Các số 113 và 115 dự kiến hợp nhất trong năm 2027.
+Số hỗ trợ trong `web/index.html`, `web/js/chu.js` và `web/js/an-toan.js`: 111, Ngày Mai, 113 và 115. Các số 113 và 115 dự kiến hợp nhất trong năm 2027.
 
 Giấy phép [MIT](LICENSE).

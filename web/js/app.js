@@ -1,4 +1,5 @@
-import { BAC, LUOT, MAU, monMau, chiaLich, conChu, danhDau, docLuot, docMon, docSo, dongHo, gon, khoaNgay, cong, homNay, mucNuoc, sapXep, taoMon, tenNgay, tenPhan, TOI_DA } from './mon.js';
+import { BAC, LUOT, laMau, monMau, chiaLich, conChu, danhDau, docLuot, docMon, docSo, dongHo, gon, khoaNgay, cong, homNay, mucNuoc, sapXep, taoMon, tenNgay, tenPhan, TOI_DA } from './mon.js';
+import { LOI_DUNG, TUA_DUNG, nguyHiem } from './an-toan.js';
 import { KHEN, LOI_NHAN, MON_GOI, NUOC_RUT, danhHieu, tuDienCua, luocRut, noi } from './chu.js';
 import { HAN, capPhep, gioChu, lyDoCua } from './phep.js';
 import { svg, svgCanh } from './hinh.js';
@@ -86,6 +87,11 @@ async function moAnh(canvas, tenFile, tua, moTa) {
   try { $('hop-anh-than').replaceChildren(await oAnh(canvas, tenFile, moTa)); } catch (e) { bao(e.message); return; }
   chu('hop-anh-tua', tua); $('hop-anh').showModal(); $('hop-anh-tua').focus({ preventScroll: true });
 }
+/** Trong ô tự viết có câu nói về tự hại: thôi đùa, chỉ còn lời nhắn. */
+function moLoiDung() {
+  $('hop-anh-than').replaceChildren(h('p', { class: 'that-long' }, LOI_DUNG));
+  chu('hop-anh-tua', TUA_DUNG); $('hop-anh').showModal(); $('hop-anh-tua').focus({ preventScroll: true });
+}
 $('hop-anh').addEventListener('click', (e) => { if (e.target === $('hop-anh') || e.target.closest('[data-dong]')) $('hop-anh').close(); });
 
 // ---------- Nước tới đâu ----------
@@ -152,9 +158,10 @@ function theMon(m, now, dang) {
 function thoiSua() { sua = null; $('f-mon').reset(); chu('luu-mon', 'Thêm môn'); chu('them-tua', 'Thêm môn thi hoặc bài phải nộp'); chu('mon-loi', ''); }
 $('f-mon').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (nguyHiem($('ten-mon').value)) { moLoiDung(); return; }
   const cu = mon.find((x) => x.id === sua) ?? null, r = taoMon({ ten: $('ten-mon').value, ngay: $('ngay-thi').value, phan: $('so-phan').value }, new Date(), cu);
   chu('mon-loi', r.loi ?? ''); if (r.loi) { $({ ten: 'ten-mon', ngay: 'ngay-thi', phan: 'so-phan' }[r.o]).focus(); return; }
-  mon = cu ? mon.map((x) => (x.id === cu.id ? r.mon : x)) : [...mon.filter((x) => x.id !== MAU), r.mon].slice(0, TOI_DA.mon); xem = r.mon.id; luuMon(); thoiSua(); $('them-mon').open = false; veMon();
+  mon = cu ? mon.map((x) => (x.id === cu.id ? r.mon : x)) : [...mon.filter((x) => !laMau(x)), r.mon].slice(0, TOI_DA.mon); xem = r.mon.id; luuMon(); thoiSua(); $('them-mon').open = false; veMon();
   scrollTo({ top: 0, behavior: giamChuyenDong() ? 'auto' : 'smooth' });
 });
 $('mon-mau').addEventListener('click', () => {
@@ -201,7 +208,7 @@ function veHoc() {
   if (trang === 'hoc') document.title = luot ? `${dongHo(con)} · đang học` : TUA.hoc;
 }
 function batDau(p) {
-  ghi(K_TEN, gon($('hoc-ten').value, 20)); vuaXong = null;
+  if (!nguyHiem($('hoc-ten').value)) ghi(K_TEN, gon($('hoc-ten').value, 20)); vuaXong = null;
   luot = { phut: p, het: Date.now() + p * 60_000, mon: mon.find((x) => x.id === Number($('hoc-mon').value))?.ten ?? '', id: Number($('hoc-mon').value) }; ghi(K_LUOT, JSON.stringify(luot)); giuSang(true); nhip();
 }
 $('hoc-chon').addEventListener('submit', (e) => { e.preventDefault(); batDau(phutChon()); $('hoc-bo').focus({ preventScroll: true }); });
@@ -211,7 +218,9 @@ $('hoc-rut-nut').addEventListener('click', () => { if (!vuaXong) return; xem = n
 $('hoc-them').addEventListener('click', () => batDau(5));
 $('hoc-nghi').addEventListener('click', () => { vuaXong = null; nhip(); });
 $('hoc-phieu').addEventListener('click', () => {
-  const ten = gon($('hoc-ten').value, 20), v = vuaXong; if (!v) return; ghi(K_TEN, ten);
+  const ten = gon($('hoc-ten').value, 20), v = vuaXong; if (!v) return;
+  if (nguyHiem($('hoc-ten').value)) { moLoiDung(); return; }
+  ghi(K_TEN, ten);
   const viec = so.lan > 1 ? `hôm nay đã học ${so.lan} lần, tổng cộng ${so.phut} phút` : `đã học thật ${v.phut} phút${v.mon ? ` ${v.mon}` : ''}`, dh = danhHieu(so.phut), khen = KHEN[(new Date().getDate() * 7 + so.lan - 1) % KHEN.length], t = `Bé ${ten || 'giấu tên'}`;
   moAnh(veNgoan({ ten: t, viec, khen, danhHieu: dh, ngay: ngayChu(new Date()) }), 'phieu-be-ngoan.png', 'Phiếu bé ngoan', `Phiếu bé ngoan. ${t} ${viec}. ${khen} ${dh}.`);
 });
@@ -224,6 +233,7 @@ let hanPhep = Number(doc(K_PHEP)) || 0;
 async function raPhep() {
   const now = new Date(), r = capPhep({ ...Object.fromEntries(new FormData(fPhep)), lan }, now);
   if (r.loi) { chu('phep-loi', r.loi); const o = $(`o-${r.o}`).querySelector('input'); o.focus({ preventScroll: true }); o.closest('fieldset').scrollIntoView({ block: 'center' }); return false; }
+  if (r.muc === 'dung') { $('kq-than').replaceChildren(h('p', { class: 'that-long' }, LOI_DUNG)); phep = { dung: true }; nhip(); return true; }
   if (phep && lan) r.het = phep.het; // viết lại câu chữ không được thêm giờ
   const a = [r, `Ngày ${ngayChu(now)}`, gioChu(new Date(r.het))];
   try { $('kq-than').replaceChildren(await oAnh(vePhep(...a), 'giay-phep-chan-hoc.png', `Giấy phép chán học cấp cho ${r.ten}. Lý do: ${r.ly} ${r.dieu} ${r.cuoi} Có giá trị tới ${a[2]}.`, { giay: vePhep(...a, 'giay'), dau: vePhep(...a, 'dau') })); }
@@ -231,7 +241,7 @@ async function raPhep() {
   phep = r; hanPhep = r.het; ghi(K_PHEP, String(hanPhep)); nhip(); return true;
 }
 fPhep.addEventListener('input', () => chu('phep-loi', ''));
-fPhep.addEventListener('submit', async (e) => { e.preventDefault(); lan = 0; phep = null; if (!await raPhep()) return; ghi(K_TEN, gon($('phep-ten').value, 24)); location.hash = '#to-phep'; });
+fPhep.addEventListener('submit', async (e) => { e.preventDefault(); lan = 0; phep = null; if (!await raPhep()) return; if (!phep.dung) ghi(K_TEN, gon($('phep-ten').value, 24)); location.hash = '#to-phep'; });
 $('viet-lai').addEventListener('click', () => { lan++; raPhep(); });
 $('phep-khac').addEventListener('click', () => { location.hash = '#giay-phep'; });
 function vePhepCon() {
@@ -240,9 +250,10 @@ function vePhepCon() {
     hanPhep = 0; ghi(K_PHEP, '0'); rung([80, 60, 80]);
     if (con > -3_600_000) bao('Giấy phép chán đã hết hạn.', { nhan: 'Học 5 phút', viec: () => { location.hash = '#hoc'; } });
   }
-  $('phep-con').hidden = !hanPhep; if (hanPhep) chu('phep-con', `Còn được chán ${dongHo(con)}`);
-  $('viet-lai').hidden = !hanPhep; // giấy hết hạn thì không viết lại được nữa
-  chu('kq-tua', hanPhep ? 'Được phép chán' : 'Giấy phép đã hết hạn');
+  const dung = !!phep?.dung; // đang hiện lời nhắn thật thì không đếm giờ chán
+  $('phep-con').hidden = !hanPhep || dung; if (hanPhep) chu('phep-con', `Còn được chán ${dongHo(con)}`);
+  $('viet-lai').hidden = !hanPhep || dung; // giấy hết hạn thì không viết lại được nữa
+  chu('kq-tua', dung ? TUA_DUNG : hanPhep ? 'Được phép chán' : 'Giấy phép đã hết hạn');
 }
 
 // ---------- Cẩm nang ----------
