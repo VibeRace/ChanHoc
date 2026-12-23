@@ -194,7 +194,7 @@ function veHoc() {
   chu('hoc-noi', vuaXong ? 'Được nghỉ thật rồi, không cần thấy có lỗi.' : luot ? (luot.mon ? `Đang học ${luot.mon}. Chỉ vậy thôi.` : 'Đang học. Chỉ vậy thôi.') : 'Chỉ cần ngần này. Hết giờ mà vẫn chán thì được dừng.');
   const mx = vuaXong && mon.find((x) => x.id === vuaXong.id), nx = mx && mucNuoc(mx, new Date());
   $('hoc-rut').hidden = !mx || nx.loai === 'qua'; $('hoc-rut-nut').hidden = !mx || nx.loai === 'xong';
-  if (mx) chu('hoc-rut-noi', nx.loai === 'xong' ? `${mx.ten} đã học hết. Lên bờ rồi!` : vuaXong.them ? `Nước ở ${mx.ten} rút còn ${BAC[nx.bac].toLowerCase()}, ${mx.xong}/${mx.phan} phần.` : `Học xong phần nào của ${mx.ten} chưa? Xong thì cho nước rút.`);
+  if (mx) chu('hoc-rut-noi', nx.loai === 'xong' ? `${mx.ten} đã học hết. Lên bờ rồi!` : vuaXong.them ? `Nước ở ${mx.ten} đã rút, giờ tới ${BAC[nx.bac].toLowerCase()}. Xong ${mx.xong}/${mx.phan} phần.` : `Học xong phần nào của ${mx.ten} chưa? Xong thì cho nước rút.`);
   chu('hoc-rut-nut', vuaXong?.them ? 'Xong thêm phần nữa' : 'Xong một phần');
   $('hoc-chon').hidden = !!luot || !!vuaXong; $('hoc-dang').hidden = !luot; $('hoc-xong').hidden = !vuaXong;
   chu('hoc-tong', so.lan ? `Hôm nay: ${so.lan} lần, tổng cộng ${so.phut} phút.` : 'Hôm nay chưa học lần nào. Không sao, vẫn còn hôm nay.');
