@@ -83,3 +83,7 @@ test('đường dây hỗ trợ trong trang và trong lời nhắn giống nhau'
 });
 
 test('giấy phép ghi rõ là không thay đơn xin nghỉ học', () => { assert.match(doc('js/anh.js'), /không thay đơn xin nghỉ học/); });
+
+test('gửi lại khi đang ở sẵn màn hình kết quả (tải lại trang, bấm Back) vẫn ra kết quả', () => {
+  assert.ok(app.includes("toi('#to-phep')")); assert.ok(!app.includes("location.hash = '#to-phep'"));
+});

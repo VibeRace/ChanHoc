@@ -54,6 +54,8 @@ function doiTrang({ dau = false } = {}) {
   if (raPhep) $('kq-tua').focus({ preventScroll: true });
 }
 addEventListener('hashchange', () => doiTrang());
+/** Đang ở đúng hash đó (tải lại trang, hoặc bấm Back về) thì không có hashchange, nên phải tự đổi trang. */
+const toi = (hash) => { if (location.hash === hash) doiTrang(); else location.hash = hash; };
 
 // ---------- Ảnh: gửi hoặc lưu ----------
 
@@ -241,7 +243,7 @@ async function raPhep() {
   phep = r; hanPhep = r.het; ghi(K_PHEP, String(hanPhep)); nhip(); return true;
 }
 fPhep.addEventListener('input', () => chu('phep-loi', ''));
-fPhep.addEventListener('submit', async (e) => { e.preventDefault(); lan = 0; phep = null; if (!await raPhep()) return; if (!phep.dung) ghi(K_TEN, gon($('phep-ten').value, 24)); location.hash = '#to-phep'; });
+fPhep.addEventListener('submit', async (e) => { e.preventDefault(); lan = 0; phep = null; if (!await raPhep()) return; if (!phep.dung) ghi(K_TEN, gon($('phep-ten').value, 24)); toi('#to-phep'); });
 $('viet-lai').addEventListener('click', () => { lan++; raPhep(); });
 $('phep-khac').addEventListener('click', () => { location.hash = '#giay-phep'; });
 function vePhepCon() {
