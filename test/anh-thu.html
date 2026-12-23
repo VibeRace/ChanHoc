@@ -1,0 +1,32 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style>
+<!-- Vẽ thử ảnh để xem bằng mắt: /test/anh-thu.html?nuoc4 (mở từ thư mục gốc của repo). ?og là web/mau.png, ?icon là web/icon-180.png. Trang này không được đăng. -->
+<script type="module">
+import { veNgoan, veNuoc, vePhep } from '../web/js/anh.js';
+import { HINH, veCanh, veHinh } from '../web/js/hinh.js';
+import { capPhep } from '../web/js/phep.js';
+import { BAC } from '../web/js/mon.js';
+import { NOI } from '../web/js/chu.js';
+const nen = (w, h, m = '#4a2c8f') => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; x.fillStyle = m; x.fillRect(0, 0, w, h); return [c, x]; };
+const nuoc = (b) => veNuoc({ bac: b, tenBac: BAC[b], dau: 'Môn Lịch sử, còn 3 ngày', noi: NOI[b][0], sot: 'Đã học 2 trong 9 phần', ngay: '23/12/2026' });
+const p = (o) => capPhep({ lyDo: 'meo', han: 15, ten: 'Minh', ...o }, new Date(2026, 11, 23, 20, 30));
+const ngoan = (o) => veNgoan({ ten: 'Bé Minh', viec: 'đã học thật 5 phút môn Lịch sử', khen: 'Đã mở sách ra thật, không chỉ để chụp hình.', danhHieu: 'Bé ngoan năm phút', ngay: '23/12/2026', ...o });
+const M = {
+  nuoc2: () => nuoc(2), nuoc4: () => nuoc(4), nuoc5: () => nuoc(5), ngoan,
+  ngoandai: () => ngoan({ ten: 'Bé Nguyễn Hoàng Bảo Trân Mỹ', viec: 'hôm nay đã học 12 lần, tổng cộng 140 phút, lần này là môn Pháp luật đại cương 2', danhHieu: 'Bé cực kỳ ngoan, đi ngủ đi' }),
+  phep: () => vePhep(p(), 'Ngày 23/12/2026', '20:45'),
+  phepdai: () => vePhep(p({ ten: 'Nguyễn Hoàng Bảo Trân Mỹ', them: 'Lý do tự ghi rất dài để xem chữ có tràn xuống con dấu ở góc dưới bên phải hay là không nha', lan: 2 }), 'Ngày 23/12/2026', '20:45'),
+  canh: () => { const [c, x] = nen(1500, 640, '#fff'); for (let i = 0; i < 6; i++) veCanh(x, i, (i % 3) * 500 + 4, Math.floor(i / 3) * 320 + 4, 492, 312); return c; },
+  hinh: () => { const [c, x] = nen(1190, 750, '#f4f2fb'); Object.keys(HINH).forEach((k, i) => veHinh(x, k, 15 + (i % 7) * 168, 20 + Math.floor(i / 7) * 185, 150)); return c; },
+  og: () => {
+    const [c, x] = nen(1200, 630); veCanh(x, 4, 0, 0, 1200, 630);
+    x.fillStyle = 'rgb(74 44 143 / .94)'; x.beginPath(); x.roundRect(44, 44, 412, 480, 22); x.fill();
+    x.fillStyle = '#ffd84d'; x.font = '800 80px system-ui'; x.fillText('Chán Học', 74, 146);
+    x.fillStyle = '#fff'; x.font = '650 36px system-ui'; ['Nước tới đâu rồi', 'mới nhảy?'].forEach((t, i) => x.fillText(t, 76, 214 + i * 46));
+    x.fillStyle = '#ddd3f7'; x.font = '500 29px system-ui'; ['Đo mực nước trước', 'mỗi kỳ thi, học đúng', '5 phút, nhận phiếu', 'bé ngoan.'].forEach((t, i) => x.fillText(t, 76, 340 + i * 42));
+    x.save(); x.translate(1010, 330); x.rotate(0.07); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; x.drawImage(ngoan(), -160, -160, 320, 320); x.restore();
+    return c;
+  },
+  icon: () => { const [c, x] = nen(180, 180), i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 180, 180); fetch('../web/icon.svg').then((r) => r.text()).then((t) => { i.src = `data:image/svg+xml,${encodeURIComponent(t.replace('rx="16"', ''))}`; }); return c; },
+};
+document.body.append(M[location.search.slice(1)]());
+</script>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Trang không được phép gửi dữ liệu đi đâu: connect-src 'none'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Chán Học: nước tới đâu rồi?</title>
+<link rel="canonical" href="https://viberace.github.io/ChanHoc/">
+<meta name="description" content="Chán học, nhưng tuần sau vẫn thi. Đo xem nước tới đâu trước mỗi kỳ thi, chia bài theo ngày, học đúng 5 phút để nhận phiếu bé ngoan, hoặc xin giấy phép chán có thời hạn. Không cài đặt, không gửi dữ liệu đi đâu.">
+<meta property="og:title" content="Chán học, nhưng tuần sau vẫn thi">
+<meta property="og:description" content="Đo xem nước tới đâu rồi, học đúng 5 phút, nhận phiếu bé ngoan.">
+<meta property="og:url" content="https://viberace.github.io/ChanHoc/">
+<meta property="og:image" content="https://viberace.github.io/ChanHoc/mau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Một bạn đứng trong nước tới cổ, bên cạnh là phiếu bé ngoan">
+<meta property="og:site_name" content="Chán Học">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4a2c8f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="khung dau">
+    <a class="ten" href="#nuoc"><img src="icon.svg" alt="" width="30" height="30">Chán Học</a>
+    <nav aria-label="Trang"><a id="tab-nuoc" href="#nuoc">Mực nước</a><a id="tab-hoc" href="#hoc">5 phút</a><a id="tab-phep" href="#giay-phep">Giấy phép</a><a id="tab-nang" href="#cam-nang">Cẩm nang</a></nav>
+  </div>
+</header>
+
+<main class="khung">
+  <section id="trang-nuoc">
+    <h1 class="an">Nước tới đâu rồi?</h1>
+    <div class="bien">
+      <div class="bien-chu" aria-live="polite"><p id="dau" class="nhan"></p><p id="bac"></p><p id="noi"></p></div>
+      <div id="canh"></div>
+    </div>
+    <button id="khoe" class="nut vang to" type="button" hidden>Khoe mực nước</button>
+    <div id="mon-ds"></div>
+    <p id="loi-nhan" class="that-long" hidden></p>
+    <details id="them-mon" class="the">
+      <summary id="them-tua">Thêm môn thi hoặc bài phải nộp</summary>
+      <form id="f-mon" novalidate>
+        <div class="nhom"></div>
+        <div class="o"><label for="ten-mon">Môn hoặc bài</label><input id="ten-mon" type="text" maxlength="24" autocomplete="off" placeholder="vd: Lịch sử"><div id="goi-mon" class="goi"></div></div>
+        <div class="o"><label for="ngay-thi">Ngày thi</label><input id="ngay-thi" type="date"><div id="goi-ngay" class="goi"></div></div>
+        <div class="o"><label for="so-phan">Chia thành mấy phần?</label><input id="so-phan" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="vd: 9"><div id="goi-phan" class="goi"></div></div>
+        <p class="mo nho">Một phần là một chương, một bài hay một đề, miễn học xong trong một buổi.</p>
+        <p id="mon-loi" class="loi" role="alert"></p>
+        <button id="luu-mon" class="nut chinh to" type="submit">Thêm môn</button>
+        <button id="mon-mau" class="nut" type="button">Xem thử với môn mẫu</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="trang-hoc" hidden>
+    <h1>Học đúng 5 phút</h1>
+    <div class="ban">
+      <div id="vong"><div class="vong-trong"><div id="hoc-hinh"></div><p id="hoc-so"></p></div></div>
+      <p id="hoc-noi"></p>
+      <form id="hoc-chon">
+        <fieldset><legend class="an">Học bao lâu</legend><div id="hoc-phut" class="chon ba"></div></fieldset>
+        <div class="doi"><div class="o"><label for="hoc-mon">Môn</label><select id="hoc-mon"></select></div><div class="o"><label for="hoc-ten">Tên bé</label><input id="hoc-ten" type="text" maxlength="20" autocomplete="off" placeholder="vd: Minh"></div></div>
+        <button class="nut vang to" type="submit">Bắt đầu</button>
+      </form>
+      <div id="hoc-dang"><button id="hoc-bo" class="nut mo-nut" type="button">Thôi, để lần sau</button></div>
+      <div id="hoc-xong"><div id="hoc-rut"><p id="hoc-rut-noi" aria-live="polite"></p><button id="hoc-rut-nut" class="nut mo-nut" type="button">Xong một phần</button></div><button id="hoc-phieu" class="nut vang to" type="button">Nhận phiếu bé ngoan</button><div class="hai-nut"><button id="hoc-them" class="nut mo-nut" type="button">Thêm 5 phút</button><button id="hoc-nghi" class="nut mo-nut" type="button">Nghỉ</button></div></div>
+    </div>
+    <p id="hoc-tong" class="mo giua"></p>
+  </section>
+
+  <section id="trang-phep" hidden>
+    <p id="phep-con" class="phep-con" hidden></p>
+    <form id="f-phep" novalidate>
+      <h1>Giấy phép chán học</h1>
+      <p class="mo">Chán thì chán cho đàng hoàng, có giấy tờ và có thời hạn.</p>
+      <div class="the">
+        <div class="nhom"></div>
+        <fieldset><legend>Vì sao chưa học được?</legend><div id="o-ly-do" class="chon"></div></fieldset>
+        <fieldset><legend>Xin chán bao lâu?</legend><div id="o-han" class="chon ba"></div></fieldset>
+        <div class="o"><label for="phep-ten">Tên người chán <span class="mo">(tùy chọn)</span></label><input id="phep-ten" name="ten" type="text" maxlength="24" autocomplete="off" placeholder="vd: Minh"></div>
+        <div class="o"><label for="phep-them">Tự viết lý do <span class="mo">(tùy chọn)</span></label><input id="phep-them" name="them" type="text" maxlength="90" autocomplete="off" placeholder="vd: Em trai đang hát karaoke"></div>
+        <p id="phep-loi" class="loi" role="alert"></p>
+        <button class="nut chinh to" type="submit">Cấp phép</button>
+      </div>
+    </form>
+    <div id="kq" hidden>
+      <h1 id="kq-tua" tabindex="-1">Được phép chán</h1>
+      <div id="kq-than"></div>
+      <div class="hai-nut"><button id="viet-lai" class="nut" type="button">Viết lại</button><button id="phep-khac" class="nut" type="button">Giấy khác</button></div>
+    </div>
+  </section>
+
+  <section id="trang-nang" hidden>
+    <h1>Cẩm nang nước rút</h1>
+    <p class="mo">Chọn xem còn bao lâu nữa thì thi.</p>
+    <div id="rut-chon" class="chon"></div>
+    <ul id="rut-ds" class="the"></ul>
+    <h2 class="muc-lon">Từ điển học đường</h2>
+    <p class="mo">Nghe một đằng, hiểu một nẻo.</p>
+    <div class="nhom"></div>
+    <div id="the-tu" class="the-tu" aria-live="polite"><p class="nhan">Khi nghe</p><p id="tu-cau"></p><p class="nhan">hãy hiểu là</p><p id="tu-nghia"></p></div>
+    <button id="tu-khac" class="nut chinh to" type="button">Câu khác</button>
+    <details><summary id="tu-het"></summary><dl id="tu-ds"></dl></details>
+  </section>
+
+  <section id="hoi-dap" aria-labelledby="hd-tua">
+    <h2 id="hd-tua">Hỏi đáp</h2>
+    <details><summary>Mực nước tính thế nào?</summary><p>Lấy số phần chưa học chia cho số ngày còn lại trước hôm thi. Dưới nửa phần mỗi ngày là tới mắt cá, một phần là đầu gối, hai phần là bụng, bốn phần là cổ, nhiều hơn nữa là mũi. Học xong phần nào thì bấm “Xong một phần”, nước rút theo. Đây là ước tính cho vui, không dự đoán điểm thi.</p></details>
+    <details><summary>Lịch học được chia ra sao?</summary><p>Các phần được rải đều cho từng ngày. Nếu còn từ bốn ngày, trang chừa ngày cuối để ôn lại. Bỏ lỡ một ngày thì hôm sau lịch tự chia lại, không có khoản nợ nào.</p></details>
+    <details><summary>Vì sao chỉ 5 phút?</summary><p>Vì khó nhất là lúc bắt đầu. Năm phút thì ai cũng chịu được, và nhiều khi học xong lại muốn học tiếp. Không muốn thì dừng, vẫn có phiếu.</p></details>
+    <details><summary>Giấy phép này xin nghỉ học được không?</summary><p>Không. Đây là giấy cho vui, có ghi rõ trên ảnh, và chỉ cho phép chán vài chục phút. Cần nghỉ học thật thì nói với ba mẹ hoặc thầy cô.</p></details>
+    <details><summary>Đồng hồ có chạy khi tắt màn hình không?</summary><p>Có, giờ vẫn được tính. Nhưng trang không thể gọi bạn khi điện thoại khóa hoặc khi bạn sang ứng dụng khác. Trang sẽ cố giữ màn hình sáng trong lúc học.</p></details>
+    <details><summary>Tên và môn học có bị gửi đi đâu không?</summary><p>Không. Mọi thứ chỉ nằm trong trình duyệt của bạn, trang tự chặn mọi kết nối gửi dữ liệu ra ngoài. Không có tài khoản, quảng cáo hay công cụ đếm lượt xem. Trang đặt trên GitHub Pages, nên GitHub vẫn thấy địa chỉ IP khi bạn mở trang. Một số trình duyệt tự xóa dữ liệu nếu lâu không mở lại.</p><button id="xoa" class="nut" type="button">Xóa hết dữ liệu</button></details>
+    <details><summary>Tôi thấy áp lực thật, không đùa nổi nữa</summary><p>Một kỳ thi không quyết định bạn là ai. Hãy kể với một người lớn bạn tin: ba mẹ, thầy cô, anh chị hay phòng tư vấn của trường. Bạn cũng có thể gọi 111, tổng đài bảo vệ trẻ em, miễn phí cả ngày lẫn đêm, hoặc đường dây Ngày Mai 096 306 1414 (13:00–20:30, thứ Tư đến Chủ nhật). Đang nguy cấp thì gọi 113 hoặc 115.</p></details>
+    <details><summary>Ai làm trang này?</summary><p><a href="https://viberace.github.io/">VibeRace</a>, chuỗi mini-app nhỏ làm cùng AI: miễn phí, riêng tư, không ép ai chạy đua. Đây là Tập #05, sau <a href="https://viberace.github.io/ChanChay/">Chán Chạy</a>, <a href="https://viberace.github.io/ChanDu/">Chán Đú</a>, <a href="https://viberace.github.io/ChanTet/">Chán Tết</a> và <a href="https://viberace.github.io/ChanViec/">Chán Việc</a>. Góp ý và góp câu tại <a href="https://github.com/VibeRace/ChanHoc/issues">GitHub</a>.</p></details>
+  </section>
+
+  <footer class="mo nho">
+    <p>Chán học, nhưng tuần sau vẫn thi. Trang mở cho vui, dữ liệu nằm trong trình duyệt này.</p>
+    <p>Chán Học 1.0 · <a href="https://viberace.github.io/">VibeRace</a> · <a href="https://github.com/VibeRace/ChanHoc">Mã nguồn</a> · Giấy phép MIT</p>
+  </footer>
+</main>
+
+<dialog id="hop-anh" aria-labelledby="hop-anh-tua"><h2 id="hop-anh-tua" tabindex="-1"></h2><div id="hop-anh-than"></div><button class="nut" type="button" data-dong>Đóng</button></dialog>
+<div id="bao" role="status" hidden></div>
+<noscript><p class="khung">Trang này cần JavaScript để đo mực nước.</p></noscript>
+</body>
+</html>

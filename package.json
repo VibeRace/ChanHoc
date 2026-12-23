@@ -1,0 +1,15 @@
+{
+  "name": "chanhoc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Đo xem nước tới đâu trước mỗi kỳ thi, học đúng 5 phút, nhận phiếu bé ngoan.",
+  "homepage": "https://viberace.github.io/ChanHoc/",
+  "repository": "github:VibeRace/ChanHoc",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "python3 -m http.server 8797 --bind 127.0.0.1 -d web",
+    "test": "node --test"
+  }
+}
